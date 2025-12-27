@@ -915,6 +915,54 @@ function SelectMessageSpacing() {
   );
 }
 
+function EmoteAutocompleteAmountInput() {
+  const [amount, setAmount] = useSetting('emoteAutocompleteAmount');
+  const [currentAmount, setCurrentAmount] = useState(`${amount}`);
+
+  useEffect(() => {
+    setCurrentAmount(`${amount}`);
+  }, [amount]);
+
+  const commitAmount = () => {
+    const newAmount = parseInt(currentAmount, 10);
+    if (Number.isNaN(newAmount) || newAmount < 1) {
+      setCurrentAmount(`${amount}`);
+      return;
+    }
+    if (newAmount !== amount) setAmount(newAmount);
+    setCurrentAmount(`${newAmount}`);
+  };
+
+  const handleChange: ChangeEventHandler<HTMLInputElement> = (evt) => {
+    setCurrentAmount(evt.target.value);
+  };
+
+  const handleKeyDown: KeyboardEventHandler<HTMLInputElement> = (evt) => {
+    if (isKeyHotkey('escape', evt)) {
+      evt.stopPropagation();
+      setCurrentAmount(`${amount}`);
+    }
+    if (isKeyHotkey('enter', evt)) commitAmount();
+  };
+
+  return (
+    <Input
+      size="300"
+      variant="Background"
+      value={currentAmount}
+      onChange={handleChange}
+      onKeyDown={handleKeyDown}
+      onBlur={commitAmount}
+      min={1}
+      step={1}
+      type="number"
+      radii="400"
+      style={{ width: toRem(80) }}
+      aria-label="Emote Autocomplete Amount"
+    />
+  );
+}
+
 function Messages() {
   const [messageLayout] = useSetting('messageLayout');
   const [bubbleOwnRight, setBubbleOwnRight] = useSetting('bubbleOwnRight');
@@ -991,6 +1039,9 @@ function Messages() {
             <Switch variant="Primary" value={showHiddenEvents} onChange={setShowHiddenEvents} />
           }
         />
+      </SequenceCard>
+      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+        <SettingTile title="Emote Autocomplete Amount" after={<EmoteAutocompleteAmountInput />} />
       </SequenceCard>
     </Box>
   );

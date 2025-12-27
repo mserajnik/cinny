@@ -15,19 +15,18 @@ import { AutocompleteMenu } from './AutocompleteMenu';
 import { UseAsyncSearchOptions, useAsyncSearch } from '../../../hooks/useAsyncSearch';
 import { onTabPress } from '../../../utils/keyboard';
 import { createEmoticonElement, moveCursor, replaceWithElement } from '../utils';
-import { useRecentEmoji } from '../../../hooks/useRecentEmoji';
 import { useRelevantImagePacks } from '../../../hooks/useImagePacks';
-import { IEmoji, emojis } from '../../../plugins/emoji';
 import { useKeyDown } from '../../../hooks/useKeyDown';
 import { useMediaAuthentication } from '../../../hooks/useMediaAuthentication';
 import { ImageUsage, PackImageReader } from '../../../plugins/custom-emoji';
 import { getEmoticonSearchStr } from '../../../plugins/utils';
 import { mxcToHttp } from '../../../../client/mxcToHttp';
 import { useClient } from '../../../hooks/useClient';
+import { useSetting } from '../../../state/hooks/settings';
 
 type EmoticonCompleteHandler = (key: string, shortcode: string) => void;
 
-type EmoticonSearchItem = PackImageReader | IEmoji;
+type EmoticonSearchItem = PackImageReader;
 
 type EmoticonAutocompleteProps = {
   imagePackRooms: string[];
@@ -50,26 +49,23 @@ export function EmoticonAutocomplete({
 }: EmoticonAutocompleteProps) {
   const ct = useClient();
   const useAuthentication = useMediaAuthentication();
+  const [emoteAutocompleteAmount] = useSetting('emoteAutocompleteAmount');
 
   const [imagePacks] = useRelevantImagePacks(ImageUsage.Emoticon, imagePackRooms);
-  const recentEmojiResult = useRecentEmoji(20);
 
-  const searchList = useMemo(() => {
-    const list: Array<EmoticonSearchItem> = [];
-    return list.concat(
-      imagePacks.flatMap((pack) => pack.getImages(ImageUsage.Emoticon)),
-      emojis
-    );
-  }, [imagePacks]);
+  const searchList = useMemo(
+    () => imagePacks.flatMap((pack) => pack.getImages(ImageUsage.Emoticon)),
+    [imagePacks]
+  );
 
   const [result, search, resetSearch] = useAsyncSearch(
     searchList,
     getEmoticonSearchStr,
     SEARCH_OPTIONS
   );
-  const autoCompleteEmoticon: EmoticonSearchItem[] = result
-    ? result.items.slice(0, 20)
-    : recentEmojiResult.value ?? [];
+  const autoCompleteEmoticon = result
+    ? result.items.slice(0, emoteAutocompleteAmount)
+    : searchList.slice(0, emoteAutocompleteAmount);
 
   useEffect(() => {
     if (query.text) search(query.text);
@@ -84,19 +80,19 @@ export function EmoticonAutocomplete({
   };
 
   useKeyDown(window, (evt: KeyboardEvent) => {
+    // A focused menu item already handled this Tab press.
+    if (evt.defaultPrevented) return;
     onTabPress(evt, () => {
       if (autoCompleteEmoticon.length === 0) return;
       const emoticon = autoCompleteEmoticon[0];
-      const key = 'url' in emoticon ? emoticon.url : emoticon.unicode;
-      handleAutocomplete(key, emoticon.shortcode);
+      handleAutocomplete(emoticon.url, emoticon.shortcode);
     });
   });
 
   return autoCompleteEmoticon.length === 0 ? null : (
-    <AutocompleteMenu headerContent={<Text size="L400">Emojis</Text>} requestClose={requestClose}>
-      {autoCompleteEmoticon.map((emoticon) => {
-        const isCustomEmoji = 'url' in emoticon;
-        const key = isCustomEmoji ? emoticon.url : emoticon.unicode;
+    <AutocompleteMenu headerContent={<Text size="L400">Emotes</Text>} requestClose={requestClose}>
+      {autoCompleteEmoticon.map((emoticon: EmoticonSearchItem) => {
+        const key = emoticon.url;
 
         return (
           <MenuItem
@@ -108,24 +104,13 @@ export function EmoticonAutocomplete({
             }
             onClick={() => handleAutocomplete(key, emoticon.shortcode)}
             before={
-              isCustomEmoji ? (
-                <Box
-                  shrink="No"
-                  as="img"
-                  src={mxcToHttp(ct.session.baseUrl, key, useAuthentication).url() || key}
-                  alt={emoticon.shortcode}
-                  style={{ width: toRem(24), height: toRem(24), objectFit: 'contain' }}
-                />
-              ) : (
-                <Box
-                  shrink="No"
-                  as="span"
-                  display="InlineFlex"
-                  style={{ fontSize: toRem(24), lineHeight: toRem(24) }}
-                >
-                  {key}
-                </Box>
-              )
+              <Box
+                shrink="No"
+                as="img"
+                src={mxcToHttp(ct.session.baseUrl, key, useAuthentication).url() || key}
+                alt={emoticon.shortcode}
+                style={{ width: toRem(24), height: toRem(24), objectFit: 'contain' }}
+              />
             }
           >
             <Text style={{ flexGrow: 1 }} size="B400" truncate>
