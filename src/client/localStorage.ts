@@ -10,6 +10,7 @@ Please see LICENSE file in root of repository for full details.
 import { clearCallPreferenceStore } from '../app/state/callPreferences';
 import { clearClosedLobbyCategoriesStore } from '../app/state/closedLobbyCategories';
 import { clearClosedNavCategoriesStore } from '../app/state/closedNavCategories';
+import { clearCollapsedSidebarSectionsStore } from '../app/state/collapsedSidebarSections';
 import { clearNavToActivePathStore } from '../app/state/navToActivePath';
 import { clearOpenedSidebarFolderStore } from '../app/state/openedSidebarFolder';
 import { clearSettingsStore } from '../app/state/settings';
@@ -33,6 +34,7 @@ export const clearUserLocalStorage = (userId: string) => {
   clearClosedNavCategoriesStore(userId);
   clearClosedLobbyCategoriesStore(userId);
   clearNavToActivePathStore(userId);
+  clearCollapsedSidebarSectionsStore(userId);
   clearOpenedSidebarFolderStore(userId);
   clearCallPreferenceStore(userId);
   clearSettingsStore(userId);

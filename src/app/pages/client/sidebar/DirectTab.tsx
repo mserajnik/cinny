@@ -11,7 +11,7 @@ import React, { MouseEventHandler, forwardRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, Icon, Icons, Menu, MenuItem, PopOut, RectCords, Text, config, toRem } from 'folds';
 import FocusTrap from 'focus-trap-react';
-import { useAtomValue } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { getDirectPath, joinPathComponent } from '../../pathUtils';
 import {
   SidebarAvatar,
@@ -23,6 +23,7 @@ import { useDirectSelected } from '../../../hooks/router/useDirectSelected';
 import { UnreadBadge } from '../../../components/unread-badge';
 import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
 import { useNavToActivePathAtom } from '../../../state/hooks/navToActivePath';
+import { useCollapsedSidebarSectionsAtom } from '../../../state/hooks/collapsedSidebarSections';
 import { useDirectRooms } from '../direct/useDirectRooms';
 import { stopPropagation } from '../../../utils/keyboard';
 import {
@@ -80,6 +81,7 @@ export function DirectTab() {
   const navigate = useNavigate();
   const screenSize = useScreenSizeContext();
   const navToActivePath = useAtomValue(useNavToActivePathAtom());
+  const [collapsedSections, setCollapsedSections] = useAtom(useCollapsedSidebarSectionsAtom());
 
   const directRooms = useDirectRooms();
   const roomsNotifications = useRoomsNotifications(directRooms, roomToNotificationsAtom);
@@ -92,8 +94,22 @@ export function DirectTab() {
   const directSelected = useDirectSelected();
 
   const handleDirectClick = () => {
+    if (screenSize === ScreenSize.Mobile) {
+      navigate(getDirectPath());
+      return;
+    }
+
+    if (directSelected) {
+      setCollapsedSections({ type: 'TOGGLE', sectionId: 'direct' });
+      return;
+    }
+
+    if (collapsedSections.has('direct')) {
+      setCollapsedSections({ type: 'DELETE', sectionId: 'direct' });
+    }
+
     const activePath = navToActivePath.get('direct');
-    if (activePath && screenSize !== ScreenSize.Mobile) {
+    if (activePath) {
       navigate(joinPathComponent(activePath));
       return;
     }

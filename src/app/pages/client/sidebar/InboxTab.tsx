@@ -10,7 +10,7 @@ Please see LICENSE file in root of repository for full details.
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Icon, Icons } from 'folds';
-import { useAtomValue } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import {
   SidebarAvatar,
   SidebarItem,
@@ -29,12 +29,14 @@ import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
 import { useNavToActivePathAtom } from '../../../state/hooks/navToActivePath';
 import { useObservableValue } from '../../../hooks/useObservableValue';
 import { useClient } from '../../../hooks/useClient';
+import { useCollapsedSidebarSectionsAtom } from '../../../state/hooks/collapsedSidebarSections';
 
 export function InboxTab() {
   const ct = useClient();
   const screenSize = useScreenSizeContext();
   const navigate = useNavigate();
   const navToActivePath = useAtomValue(useNavToActivePathAtom());
+  const [collapsedSections, setCollapsedSections] = useAtom(useCollapsedSidebarSectionsAtom());
   const inboxSelected = useInboxSelected();
   const allInvites = useObservableValue(ct.rooms.invite);
   const inviteCount = allInvites.length;
@@ -44,6 +46,16 @@ export function InboxTab() {
       navigate(getInboxPath());
       return;
     }
+
+    if (inboxSelected) {
+      setCollapsedSections({ type: 'TOGGLE', sectionId: 'inbox' });
+      return;
+    }
+
+    if (collapsedSections.has('inbox')) {
+      setCollapsedSections({ type: 'DELETE', sectionId: 'inbox' });
+    }
+
     const activePath = navToActivePath.get('inbox');
     if (activePath) {
       navigate(joinPathComponent(activePath));

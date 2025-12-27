@@ -15,6 +15,7 @@ import { SequenceCardStyle } from '../styles.css';
 import { SettingTile } from '../../../components/setting-tile';
 import CinnySVG from '../../../../../public/res/svg/cinny.svg';
 import { clearNavToActivePathStore } from '../../../state/navToActivePath';
+import { clearCollapsedSidebarSectionsStore } from '../../../state/collapsedSidebarSections';
 import { useClient } from '../../../hooks/useClient';
 
 type AboutProps = {
@@ -25,6 +26,7 @@ export function About({ requestClose }: AboutProps) {
 
   const handleClearCache = () => {
     clearNavToActivePathStore(ct.session.userId);
+    clearCollapsedSidebarSectionsStore(ct.session.userId);
     ct.clearCacheAndReload();
   };
 

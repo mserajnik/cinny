@@ -21,6 +21,8 @@ import { CallPreferencesProvider } from '../../state/hooks/callPreferences';
 import { makeSettingsAtom } from '../../state/settings';
 import { SettingsAtomProvider } from '../../state/hooks/settings';
 import { useSession } from '../../hooks/useSessions';
+import { makeCollapsedSidebarSectionsAtom } from '../../state/collapsedSidebarSections';
+import { CollapsedSidebarSectionsProvider } from '../../state/hooks/collapsedSidebarSections';
 
 type ClientInitStorageAtomProps = {
   children: ReactNode;
@@ -39,6 +41,10 @@ export function ClientInitStorageAtom({ children }: ClientInitStorageAtomProps) 
   const callPreferencesAtom = useMemo(() => makeCallPreferencesAtom(userId), [userId]);
 
   const settingsAtom = useMemo(() => makeSettingsAtom(userId), [userId]);
+  const collapsedSidebarSectionsAtom = useMemo(
+    () => makeCollapsedSidebarSectionsAtom(userId),
+    [userId]
+  );
 
   return (
     <ClosedNavCategoriesProvider value={closedNavCategoriesAtom}>
@@ -46,7 +52,11 @@ export function ClientInitStorageAtom({ children }: ClientInitStorageAtomProps) 
         <NavToActivePathProvider value={navToActivePathAtom}>
           <OpenedSidebarFolderProvider value={openedSidebarFolderAtom}>
             <CallPreferencesProvider value={callPreferencesAtom}>
-              <SettingsAtomProvider value={settingsAtom}>{children}</SettingsAtomProvider>
+              <SettingsAtomProvider value={settingsAtom}>
+                <CollapsedSidebarSectionsProvider value={collapsedSidebarSectionsAtom}>
+                  {children}
+                </CollapsedSidebarSectionsProvider>
+              </SettingsAtomProvider>
             </CallPreferencesProvider>
           </OpenedSidebarFolderProvider>
         </NavToActivePathProvider>

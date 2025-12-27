@@ -10,7 +10,7 @@ Please see LICENSE file in root of repository for full details.
 import React from 'react';
 import { Icon, Icons } from 'folds';
 import { useNavigate } from 'react-router-dom';
-import { useAtomValue } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { SidebarAvatar, SidebarItem, SidebarItemTooltip } from '../../../components/sidebar';
 import { useExploreSelected } from '../../../hooks/router/useExploreSelected';
 import {
@@ -24,6 +24,7 @@ import { getMxIdServer } from '../../../utils/matrix';
 import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
 import { useNavToActivePathAtom } from '../../../state/hooks/navToActivePath';
 import { useClient } from '../../../hooks/useClient';
+import { useCollapsedSidebarSectionsAtom } from '../../../state/hooks/collapsedSidebarSections';
 
 export function ExploreTab() {
   const ct = useClient();
@@ -31,6 +32,7 @@ export function ExploreTab() {
   const clientConfig = useClientConfig();
   const navigate = useNavigate();
   const navToActivePath = useAtomValue(useNavToActivePathAtom());
+  const [collapsedSections, setCollapsedSections] = useAtom(useCollapsedSidebarSectionsAtom());
 
   const exploreSelected = useExploreSelected();
 
@@ -38,6 +40,15 @@ export function ExploreTab() {
     if (screenSize === ScreenSize.Mobile) {
       navigate(getExplorePath());
       return;
+    }
+
+    if (exploreSelected) {
+      setCollapsedSections({ type: 'TOGGLE', sectionId: 'explore' });
+      return;
+    }
+
+    if (collapsedSections.has('explore')) {
+      setCollapsedSections({ type: 'DELETE', sectionId: 'explore' });
     }
 
     const activePath = navToActivePath.get('explore');
