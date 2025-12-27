@@ -10,7 +10,7 @@ Please see LICENSE file in root of repository for full details.
 import React, { MouseEventHandler, forwardRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, Icon, Icons, Menu, MenuItem, PopOut, RectCords, Text, config, toRem } from 'folds';
-import { useAtomValue } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import FocusTrap from 'focus-trap-react';
 import { getHomePath, joinPathComponent } from '../../pathUtils';
 import {
@@ -23,6 +23,7 @@ import { useHomeSelected } from '../../../hooks/router/useHomeSelected';
 import { UnreadBadge } from '../../../components/unread-badge';
 import { ScreenSize, useScreenSizeContext } from '../../../hooks/useScreenSize';
 import { useNavToActivePathAtom } from '../../../state/hooks/navToActivePath';
+import { useCollapsedSidebarSectionsAtom } from '../../../state/hooks/collapsedSidebarSections';
 import { useHomeRooms } from '../home/useHomeRooms';
 import { stopPropagation } from '../../../utils/keyboard';
 import {
@@ -80,6 +81,7 @@ export function HomeTab() {
   const navigate = useNavigate();
   const screenSize = useScreenSizeContext();
   const navToActivePath = useAtomValue(useNavToActivePathAtom());
+  const [collapsedSections, setCollapsedSections] = useAtom(useCollapsedSidebarSectionsAtom());
 
   const homeRooms = useHomeRooms();
   const roomsNotifications = useRoomsNotifications(homeRooms, roomToNotificationsAtom);
@@ -91,8 +93,22 @@ export function HomeTab() {
   const [menuAnchor, setMenuAnchor] = useState<RectCords>();
 
   const handleHomeClick = () => {
+    if (screenSize === ScreenSize.Mobile) {
+      navigate(getHomePath());
+      return;
+    }
+
+    if (homeSelected) {
+      setCollapsedSections({ type: 'TOGGLE', sectionId: 'home' });
+      return;
+    }
+
+    if (collapsedSections.has('home')) {
+      setCollapsedSections({ type: 'DELETE', sectionId: 'home' });
+    }
+
     const activePath = navToActivePath.get('home');
-    if (activePath && screenSize !== ScreenSize.Mobile) {
+    if (activePath) {
       navigate(joinPathComponent(activePath));
       return;
     }

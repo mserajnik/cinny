@@ -7,10 +7,13 @@ https://cinny.in
 Please see LICENSE file in root of repository for full details.
 */
 
-import { ReactNode } from 'react';
+import React, { ReactNode } from 'react';
 import { useMatch } from 'react-router-dom';
+import { useAtomValue } from 'jotai';
 import { ScreenSize, useScreenSizeContext } from '../hooks/useScreenSize';
 import { DIRECT_PATH, EXPLORE_PATH, HOME_PATH, INBOX_PATH, SPACE_PATH } from './paths';
+import { useCollapsedSidebarSectionsAtom } from '../state/hooks/collapsedSidebarSections';
+import { useNavToActivePathMapper } from '../hooks/useNavToActivePathMapper';
 
 type MobileFriendlyClientNavProps = {
   children: ReactNode;
@@ -33,20 +36,39 @@ export function MobileFriendlyClientNav({ children }: MobileFriendlyClientNavPro
   return children;
 }
 
+const PATH_TO_SECTION_ID: Record<string, string> = {
+  [HOME_PATH]: 'home',
+  [DIRECT_PATH]: 'direct',
+  [EXPLORE_PATH]: 'explore',
+  [INBOX_PATH]: 'inbox',
+};
+
+// Records the active path for a collapsed nav, which normally records it itself.
+function NavToActivePathMapper({ navId }: { navId: string }) {
+  useNavToActivePathMapper(navId);
+  return null;
+}
+
 type MobileFriendlyPageNavProps = {
   path: string;
   children: ReactNode;
 };
 export function MobileFriendlyPageNav({ path, children }: MobileFriendlyPageNavProps) {
   const screenSize = useScreenSizeContext();
+  const collapsedSections = useAtomValue(useCollapsedSidebarSectionsAtom());
   const exactPath = useMatch({
     path,
     caseSensitive: true,
     end: true,
   });
 
-  if (screenSize === ScreenSize.Mobile && !exactPath) {
-    return null;
+  if (screenSize === ScreenSize.Mobile) {
+    return exactPath ? children : null;
+  }
+
+  const sectionId = PATH_TO_SECTION_ID[path];
+  if (sectionId && collapsedSections.has(sectionId)) {
+    return <NavToActivePathMapper navId={sectionId} />;
   }
 
   return children;

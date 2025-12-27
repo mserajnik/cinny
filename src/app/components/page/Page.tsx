@@ -10,24 +10,30 @@ Please see LICENSE file in root of repository for full details.
 import React, { ComponentProps, MutableRefObject, ReactNode } from 'react';
 import { Box, Header, Line, Scroll, Text, as } from 'folds';
 import classNames from 'classnames';
+import { useAtomValue } from 'jotai';
 import { ContainerColor } from '../../styles/ContainerColor.css';
 import * as css from './style.css';
 import { ScreenSize, useScreenSizeContext } from '../../hooks/useScreenSize';
+import { useCollapsedSidebarSectionsAtom } from '../../state/hooks/collapsedSidebarSections';
 
 type PageRootProps = {
   nav: ReactNode;
   children: ReactNode;
+  // The sidebar section of the nav; the separator hides while that section is collapsed.
+  navSection?: string;
 };
 
-export function PageRoot({ nav, children }: PageRootProps) {
+export function PageRoot({ nav, children, navSection }: PageRootProps) {
   const screenSize = useScreenSizeContext();
+  const collapsedSections = useAtomValue(useCollapsedSidebarSectionsAtom());
+
+  const isCollapsed = navSection !== undefined && collapsedSections.has(navSection);
+  const showSeparator = screenSize !== ScreenSize.Mobile && !isCollapsed;
 
   return (
     <Box grow="Yes" className={ContainerColor({ variant: 'Background' })}>
       {nav}
-      {screenSize !== ScreenSize.Mobile && (
-        <Line variant="Background" size="300" direction="Vertical" />
-      )}
+      {showSeparator && <Line variant="Background" size="300" direction="Vertical" />}
       {children}
     </Box>
   );

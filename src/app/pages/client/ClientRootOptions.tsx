@@ -25,6 +25,7 @@ import { ClientContext } from '../../../client/context';
 import { stopPropagation } from '../../utils/keyboard';
 import { deleteClientStorage } from '../../../client/storage';
 import { clearNavToActivePathStore } from '../../state/navToActivePath';
+import { clearCollapsedSidebarSectionsStore } from '../../state/collapsedSidebarSections';
 import { deleteClientCryptoStorage } from '../../../client/crypto';
 import { useSession } from '../../hooks/useSessions';
 import { clearUserLocalStorage } from '../../../client/localStorage';
@@ -44,6 +45,7 @@ export function ClientRootOptions({ ct }: { ct?: ClientContext }) {
 
   const handleClearCache = async () => {
     clearNavToActivePathStore(session.userId);
+    clearCollapsedSidebarSectionsStore(session.userId);
     if (ct) {
       ct.clearCacheAndReload();
       return;
