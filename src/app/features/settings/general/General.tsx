@@ -963,6 +963,61 @@ function EmoteAutocompleteAmountInput() {
   );
 }
 
+// Accepts a positive number with a CSS length unit.
+const isValidCssSize = (value: string): boolean =>
+  /^(\d+(\.\d+)?|\.\d+)(em|px|rem|pt|cm|mm|in|pc|ex|ch|vw|vh|vmin|vmax)$/i.test(value) &&
+  parseFloat(value) > 0;
+
+type EmoteSizeInputProps = {
+  settingKey: 'emoteSize' | 'standaloneEmoteSize';
+  label: string;
+};
+function EmoteSizeInput({ settingKey, label }: EmoteSizeInputProps) {
+  const [size, setSize] = useSetting(settingKey);
+  const [currentSize, setCurrentSize] = useState(size);
+
+  useEffect(() => {
+    setCurrentSize(size);
+  }, [size]);
+
+  const handleChange: ChangeEventHandler<HTMLInputElement> = (evt) => {
+    setCurrentSize(evt.target.value);
+  };
+
+  const commitSize = () => {
+    const value = currentSize.trim();
+    if (!isValidCssSize(value)) {
+      setCurrentSize(size);
+      return;
+    }
+    if (value !== size) setSize(value);
+    setCurrentSize(value);
+  };
+
+  const handleKeyDown: KeyboardEventHandler<HTMLInputElement> = (evt) => {
+    if (isKeyHotkey('escape', evt)) {
+      evt.stopPropagation();
+      setCurrentSize(size);
+    }
+    if (isKeyHotkey('enter', evt)) commitSize();
+  };
+
+  return (
+    <Input
+      size="300"
+      variant="Background"
+      value={currentSize}
+      onChange={handleChange}
+      onKeyDown={handleKeyDown}
+      onBlur={commitSize}
+      type="text"
+      radii="400"
+      style={{ width: toRem(80) }}
+      aria-label={label}
+    />
+  );
+}
+
 function Messages() {
   const [messageLayout] = useSetting('messageLayout');
   const [bubbleOwnRight, setBubbleOwnRight] = useSetting('bubbleOwnRight');
@@ -1042,6 +1097,20 @@ function Messages() {
       </SequenceCard>
       <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
         <SettingTile title="Emote Autocomplete Amount" after={<EmoteAutocompleteAmountInput />} />
+      </SequenceCard>
+      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+        <SettingTile
+          title="Emote Size"
+          description="Size of custom emotes in messages (for example 1em, 1.5em or 2em)."
+          after={<EmoteSizeInput settingKey="emoteSize" label="Emote Size" />}
+        />
+      </SequenceCard>
+      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+        <SettingTile
+          title="Standalone Emote Size"
+          description="Size for messages containing only emotes (for example 1em, 1.5em or 2em)."
+          after={<EmoteSizeInput settingKey="standaloneEmoteSize" label="Standalone Emote Size" />}
+        />
       </SequenceCard>
     </Box>
   );

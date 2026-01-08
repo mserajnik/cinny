@@ -47,6 +47,22 @@ function PageZoomFeature() {
   return null;
 }
 
+function EmoteSizeFeature() {
+  const [emoteSize] = useSetting('emoteSize');
+
+  document.documentElement.style.setProperty('--emoticon-size', emoteSize);
+
+  return null;
+}
+
+function StandaloneEmoteSizeFeature() {
+  const [standaloneEmoteSize] = useSetting('standaloneEmoteSize');
+
+  document.documentElement.style.setProperty('--standalone-emoticon-size', standaloneEmoteSize);
+
+  return null;
+}
+
 function FaviconUpdater() {
   const roomToNotifications = useAtomValue(roomToNotificationsAtom);
 
@@ -184,6 +200,8 @@ export function ClientNonUIFeatures() {
     <>
       <SystemEmojiFeature />
       <PageZoomFeature />
+      <EmoteSizeFeature />
+      <StandaloneEmoteSizeFeature />
       <FaviconUpdater />
       <InviteNotifications />
       <MessageNotifications />
