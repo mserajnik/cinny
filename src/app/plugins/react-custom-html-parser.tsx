@@ -752,7 +752,12 @@ export const getReactCustomHtmlInlineParser = (
                 {(targetRef) => (
                   <span className={css.EmoticonBase}>
                     <span ref={targetRef} className={css.Emoticon()}>
-                      <img {...props} title={undefined} className={css.EmoticonImg} src={htmlSrc} />
+                      <img
+                        {...props}
+                        title={undefined}
+                        className={css.EmoticonImgInline}
+                        src={htmlSrc}
+                      />
                     </span>
                   </span>
                 )}

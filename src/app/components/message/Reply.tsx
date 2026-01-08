@@ -23,6 +23,7 @@ import { TimelineView } from '../../../client/room';
 import { RenderInlineContent } from '../RenderInlineContent';
 import { FailedToLoadContent, RedactedContent } from './MsgTypeRenderers';
 import { HoverUnderline } from '../../styles/Text.css';
+import { EmoticonSizeReset } from '../../styles/CustomHtml.css';
 import { useObservableValueOptionally } from '../../hooks/useObservableValue';
 import { getLatestEditEvent } from '../../utils/room';
 import { MessageContent } from '../MessageContent';
@@ -131,7 +132,13 @@ export function Reply({
     const editedEvent = getLatestEditEvent(event, editEvents, redactedEvents);
 
     return (
-      <Box direction="Column" alignSelf="Start" style={{ maxWidth: '100%' }} as="div">
+      <Box
+        className={EmoticonSizeReset}
+        direction="Column"
+        alignSelf="Start"
+        style={{ maxWidth: '100%' }}
+        as="div"
+      >
         {redacted ? (
           <RedactedContent size="T300" />
         ) : (
