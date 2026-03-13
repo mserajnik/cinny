@@ -23,10 +23,13 @@ import { getEmoticonSearchStr } from '../../../plugins/utils';
 import { mxcToHttp } from '../../../../client/mxcToHttp';
 import { useClient } from '../../../hooks/useClient';
 import { useSetting } from '../../../state/hooks/settings';
-
-type EmoticonCompleteHandler = (key: string, shortcode: string) => void;
+import { getEmoteUsageStore, incrementEmoteUsage } from '../../../utils/emoteAutocompleteUsage';
 
 type EmoticonSearchItem = PackImageReader;
+type EmoticonCompleteHandler = (emoticon: EmoticonSearchItem) => void;
+
+const getEmoteUsageId = (emoticon: EmoticonSearchItem): string =>
+  `mxc:${emoticon.url}:${emoticon.shortcode}`;
 
 type EmoticonAutocompleteProps = {
   imagePackRooms: string[];
@@ -50,6 +53,8 @@ export function EmoticonAutocomplete({
   const ct = useClient();
   const useAuthentication = useMediaAuthentication();
   const [emoteAutocompleteAmount] = useSetting('emoteAutocompleteAmount');
+  const [emoteAutocompleteSortByUsage] = useSetting('emoteAutocompleteSortByUsage');
+  const { userId } = ct.session;
 
   const [imagePacks] = useRelevantImagePacks(ImageUsage.Emoticon, imagePackRooms);
 
@@ -63,17 +68,41 @@ export function EmoticonAutocomplete({
     getEmoticonSearchStr,
     SEARCH_OPTIONS
   );
-  const autoCompleteEmoticon = result
-    ? result.items.slice(0, emoteAutocompleteAmount)
-    : searchList.slice(0, emoteAutocompleteAmount);
+  const usageStore = useMemo(
+    () => (emoteAutocompleteSortByUsage ? getEmoteUsageStore(userId) : {}),
+    [emoteAutocompleteSortByUsage, userId]
+  );
+
+  const orderedEmoticon = useMemo(() => {
+    const baseList = result ? result.items : searchList;
+    if (!emoteAutocompleteSortByUsage) return baseList;
+
+    const withUsage = baseList.map((item, index) => ({
+      item,
+      index,
+      usage: usageStore[getEmoteUsageId(item)] ?? 0,
+    }));
+
+    withUsage.sort((a, b) => {
+      if (a.usage !== b.usage) return b.usage - a.usage;
+      return a.index - b.index;
+    });
+
+    return withUsage.map(({ item }) => item);
+  }, [result, searchList, emoteAutocompleteSortByUsage, usageStore]);
+
+  const autoCompleteEmoticon = orderedEmoticon.slice(0, emoteAutocompleteAmount);
 
   useEffect(() => {
     if (query.text) search(query.text);
     else resetSearch();
   }, [query.text, search, resetSearch]);
 
-  const handleAutocomplete: EmoticonCompleteHandler = (key, shortcode) => {
-    const emoticonEl = createEmoticonElement(key, shortcode);
+  const handleAutocomplete: EmoticonCompleteHandler = (emoticon) => {
+    if (emoteAutocompleteSortByUsage) {
+      incrementEmoteUsage(userId, getEmoteUsageId(emoticon));
+    }
+    const emoticonEl = createEmoticonElement(emoticon.url, emoticon.shortcode);
     replaceWithElement(editor, query.range, emoticonEl);
     moveCursor(editor, true);
     requestClose();
@@ -84,8 +113,7 @@ export function EmoticonAutocomplete({
     if (evt.defaultPrevented) return;
     onTabPress(evt, () => {
       if (autoCompleteEmoticon.length === 0) return;
-      const emoticon = autoCompleteEmoticon[0];
-      handleAutocomplete(emoticon.url, emoticon.shortcode);
+      handleAutocomplete(autoCompleteEmoticon[0]);
     });
   });
 
@@ -100,9 +128,9 @@ export function EmoticonAutocomplete({
             as="button"
             radii="300"
             onKeyDown={(evt: ReactKeyboardEvent<HTMLButtonElement>) =>
-              onTabPress(evt, () => handleAutocomplete(key, emoticon.shortcode))
+              onTabPress(evt, () => handleAutocomplete(emoticon))
             }
-            onClick={() => handleAutocomplete(key, emoticon.shortcode)}
+            onClick={() => handleAutocomplete(emoticon)}
             before={
               <Box
                 shrink="No"

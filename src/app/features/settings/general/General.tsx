@@ -40,6 +40,7 @@ import { isKeyHotkey } from 'is-hotkey';
 import FocusTrap from 'focus-trap-react';
 import { Page, PageContent, PageHeader } from '../../../components/page';
 import { SequenceCard } from '../../../components/sequence-card';
+import { useClient } from '../../../hooks/useClient';
 import { useSetting } from '../../../state/hooks/settings';
 import { DateFormat, MessageLayout, MessageSpacing } from '../../../state/settings';
 import { SettingTile } from '../../../components/setting-tile';
@@ -59,6 +60,7 @@ import { useMessageLayoutItems } from '../../../hooks/useMessageLayout';
 import { useMessageSpacingItems } from '../../../hooks/useMessageSpacing';
 import { useDateFormatItems } from '../../../hooks/useDateFormat';
 import { SequenceCardStyle } from '../styles.css';
+import { clearEmoteUsageStore, getEmoteUsageStore } from '../../../utils/emoteAutocompleteUsage';
 
 type ThemeSelectorProps = {
   themeNames: Record<string, string>;
@@ -1019,6 +1021,7 @@ function EmoteSizeInput({ settingKey, label }: EmoteSizeInputProps) {
 }
 
 function Messages() {
+  const ct = useClient();
   const [messageLayout] = useSetting('messageLayout');
   const [bubbleOwnRight, setBubbleOwnRight] = useSetting('bubbleOwnRight');
   const [legacyUsernameColor, setLegacyUsernameColor] = useSetting('legacyUsernameColor');
@@ -1026,6 +1029,20 @@ function Messages() {
   const [urlPreview, setUrlPreview] = useSetting('urlPreview');
   const [encUrlPreview, setEncUrlPreview] = useSetting('encUrlPreview');
   const [showHiddenEvents, setShowHiddenEvents] = useSetting('showHiddenEvents');
+  const [emoteAutocompleteSortByUsage, setEmoteAutocompleteSortByUsage] = useSetting(
+    'emoteAutocompleteSortByUsage'
+  );
+  const { userId } = ct.session;
+  const [emoteUsageCount, setEmoteUsageCount] = useState(0);
+
+  useEffect(() => {
+    setEmoteUsageCount(Object.keys(getEmoteUsageStore(userId)).length);
+  }, [userId, emoteAutocompleteSortByUsage]);
+
+  const handleResetEmoteAutocompleteUsage = () => {
+    clearEmoteUsageStore(userId);
+    setEmoteUsageCount(0);
+  };
 
   return (
     <Box direction="Column" gap="100">
@@ -1097,6 +1114,38 @@ function Messages() {
       </SequenceCard>
       <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
         <SettingTile title="Emote Autocomplete Amount" after={<EmoteAutocompleteAmountInput />} />
+      </SequenceCard>
+      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+        <SettingTile
+          title="Sort Autocomplete Suggestions by Usage"
+          description="Prioritize emotes you use more often in autocomplete."
+          after={
+            <Switch
+              variant="Primary"
+              value={emoteAutocompleteSortByUsage}
+              onChange={setEmoteAutocompleteSortByUsage}
+            />
+          }
+        />
+      </SequenceCard>
+      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+        <SettingTile
+          title="Reset Autocomplete Usage"
+          description="Clears stored emote usage data for autocomplete suggestions."
+          after={
+            <Button
+              size="300"
+              variant="Secondary"
+              outlined
+              fill="Soft"
+              radii="300"
+              onClick={handleResetEmoteAutocompleteUsage}
+              disabled={!emoteAutocompleteSortByUsage || emoteUsageCount === 0}
+            >
+              <Text size="T300">Reset</Text>
+            </Button>
+          }
+        />
       </SequenceCard>
       <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
         <SettingTile
