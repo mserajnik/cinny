@@ -14,6 +14,7 @@ import { clearCollapsedSidebarSectionsStore } from '../app/state/collapsedSideba
 import { clearNavToActivePathStore } from '../app/state/navToActivePath';
 import { clearOpenedSidebarFolderStore } from '../app/state/openedSidebarFolder';
 import { clearSettingsStore } from '../app/state/settings';
+import { clearEmoteUsageStore } from '../app/utils/emoteAutocompleteUsage';
 
 export const getLocalStorageItem = <T>(key: string, defaultValue: T): T => {
   const item = window.localStorage.getItem(key);
@@ -38,4 +39,5 @@ export const clearUserLocalStorage = (userId: string) => {
   clearOpenedSidebarFolderStore(userId);
   clearCallPreferenceStore(userId);
   clearSettingsStore(userId);
+  clearEmoteUsageStore(userId);
 };
