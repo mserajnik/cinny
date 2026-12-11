@@ -8,8 +8,18 @@ Please see LICENSE file in root of repository for full details.
 */
 
 import { useCallback, useMemo } from 'react';
+import { Presence } from 'neurone/lib/api/types';
 import { JoinRoomMemberObject } from '../../client/storage/collections';
 import { GetRoomMemberNameCallback } from './useRoomMembers';
+import { UserPresence } from './useUserPresence';
+
+const presencePriority: Record<Presence, number> = {
+  online: 0,
+  unavailable: 1,
+  offline: 2,
+};
+
+export const MEMBER_SORT_PRESENCE_INDEX = 2;
 
 export const getMemberSort = (getName: GetRoomMemberNameCallback) => ({
   Ascending: (a: JoinRoomMemberObject, b: JoinRoomMemberObject) =>
@@ -24,34 +34,46 @@ export const getMemberSort = (getName: GetRoomMemberNameCallback) => ({
 
 export type MemberSortFn = (a: JoinRoomMemberObject, b: JoinRoomMemberObject) => number;
 
+const getMemberPresenceSort =
+  (byName: MemberSortFn, presenceMap?: Map<string, UserPresence>): MemberSortFn =>
+  (a, b) => {
+    const priorityA = presencePriority[presenceMap?.get(a.userId)?.presence ?? 'offline'] ?? 2;
+    const priorityB = presencePriority[presenceMap?.get(b.userId)?.presence ?? 'offline'] ?? 2;
+    if (priorityA !== priorityB) return priorityA - priorityB;
+
+    return byName(a, b);
+  };
+
 export type MemberSortItem = {
   name: string;
   sortFn: MemberSortFn;
 };
 
-export const useMemberSortMenu = (getName: GetRoomMemberNameCallback): MemberSortItem[] => {
+export const useMemberSortMenu = (
+  getName: GetRoomMemberNameCallback,
+  presenceMap?: Map<string, UserPresence>
+): MemberSortItem[] => {
   const sortFun = useMemo(() => getMemberSort(getName), [getName]);
 
-  return useMemo(
-    () => [
-      {
-        name: 'A to Z',
-        sortFn: sortFun.Ascending,
-      },
-      {
-        name: 'Z to A',
-        sortFn: sortFun.Descending,
-      },
-      {
-        name: 'Newest',
-        sortFn: sortFun.NewestFirst,
-      },
-      {
-        name: 'Oldest',
-        sortFn: sortFun.Oldest,
-      },
-    ],
+  // Keep the other items stable, so presence updates only re-sort with the presence sort.
+  const items = useMemo(
+    () => ({
+      ascending: { name: 'A to Z', sortFn: sortFun.Ascending },
+      descending: { name: 'Z to A', sortFn: sortFun.Descending },
+      newest: { name: 'Newest', sortFn: sortFun.NewestFirst },
+      oldest: { name: 'Oldest', sortFn: sortFun.Oldest },
+    }),
     [sortFun]
+  );
+  const presenceItem = useMemo(
+    () => ({ name: 'Presence', sortFn: getMemberPresenceSort(sortFun.Ascending, presenceMap) }),
+    [sortFun, presenceMap]
+  );
+
+  // The Presence item sits at MEMBER_SORT_PRESENCE_INDEX.
+  return useMemo(
+    () => [items.ascending, items.descending, presenceItem, items.newest, items.oldest],
+    [items, presenceItem]
   );
 };
 

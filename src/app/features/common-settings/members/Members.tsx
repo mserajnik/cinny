@@ -42,7 +42,13 @@ import { ServerBadge } from '../../../components/server-badge';
 import { useDebounce } from '../../../hooks/useDebounce';
 import { useAsyncSearch, UseAsyncSearchOptions } from '../../../hooks/useAsyncSearch';
 import { useMembershipFilter, useMembershipFilterMenu } from '../../../hooks/useMemberFilter';
-import { useMemberPowerSort, useMemberSort, useMemberSortMenu } from '../../../hooks/useMemberSort';
+import {
+  MEMBER_SORT_PRESENCE_INDEX,
+  useMemberPowerSort,
+  useMemberSort,
+  useMemberSortMenu,
+} from '../../../hooks/useMemberSort';
+import { useMemberPresenceMap } from '../../../hooks/useMemberPresenceMap';
 import { useSetting } from '../../../state/hooks/settings';
 import { UseStateProvider } from '../../../components/UseStateProvider';
 import { MembershipFilterMenu } from '../../../components/MembershipFilterMenu';
@@ -97,8 +103,9 @@ export function Members({ requestClose }: MembersProps) {
   const profileUser = useUserRoomProfileState();
 
   const membershipFilterMenu = useMembershipFilterMenu(membersAPI.getMembership);
-  const sortFilterMenu = useMemberSortMenu(membersAPI.getName);
   const [sortFilterIndex, setSortFilterIndex] = useSetting('memberSortFilterIndex');
+  const presenceMap = useMemberPresenceMap(members, sortFilterIndex === MEMBER_SORT_PRESENCE_INDEX);
+  const sortFilterMenu = useMemberSortMenu(membersAPI.getName, presenceMap);
   const [membershipFilterIndex, setMembershipFilterIndex] = useState(0);
 
   const membershipFilter = useMembershipFilter(membershipFilterIndex, membershipFilterMenu);

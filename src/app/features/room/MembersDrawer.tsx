@@ -50,7 +50,13 @@ import { UserAvatar } from '../../components/user-avatar';
 import { useRoomTypingMember } from '../../hooks/useRoomTypingMembers';
 import { useMediaAuthentication } from '../../hooks/useMediaAuthentication';
 import { useMembershipFilter, useMembershipFilterMenu } from '../../hooks/useMemberFilter';
-import { useMemberPowerSort, useMemberSort, useMemberSortMenu } from '../../hooks/useMemberSort';
+import {
+  MEMBER_SORT_PRESENCE_INDEX,
+  useMemberPowerSort,
+  useMemberSort,
+  useMemberSortMenu,
+} from '../../hooks/useMemberSort';
+import { useMemberPresenceMap } from '../../hooks/useMemberPresenceMap';
 import { useGetMemberPowerLevel, usePowerLevelsContext } from '../../hooks/usePowerLevels';
 import { MembershipFilterMenu } from '../../components/MembershipFilterMenu';
 import { MemberSortMenu } from '../../components/MemberSortMenu';
@@ -223,8 +229,9 @@ export function MembersDrawer() {
   const openProfileUserId = useUserRoomProfileState()?.userId;
 
   const membershipFilterMenu = useMembershipFilterMenu(membersAPI.getMembership);
-  const sortFilterMenu = useMemberSortMenu(membersAPI.getName);
   const [sortFilterIndex, setSortFilterIndex] = useSetting('memberSortFilterIndex');
+  const presenceMap = useMemberPresenceMap(members, sortFilterIndex === MEMBER_SORT_PRESENCE_INDEX);
+  const sortFilterMenu = useMemberSortMenu(membersAPI.getName, presenceMap);
   const [membershipFilterIndex, setMembershipFilterIndex] = useState(0);
 
   const membershipFilter = useMembershipFilter(membershipFilterIndex, membershipFilterMenu);
