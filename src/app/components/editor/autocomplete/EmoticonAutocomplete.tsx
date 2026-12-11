@@ -58,10 +58,18 @@ export function EmoticonAutocomplete({
 
   const [imagePacks] = useRelevantImagePacks(ImageUsage.Emoticon, imagePackRooms);
 
-  const searchList = useMemo(
-    () => imagePacks.flatMap((pack) => pack.getImages(ImageUsage.Emoticon)),
-    [imagePacks]
-  );
+  // Keep only the first pack's emote per (case-sensitive) shortcode; packs come in
+  // `useRelevantImagePacks` order.
+  const searchList = useMemo(() => {
+    const shortcodes = new Set<string>();
+    return imagePacks
+      .flatMap((pack) => pack.getImages(ImageUsage.Emoticon))
+      .filter((emoticon) => {
+        if (shortcodes.has(emoticon.shortcode)) return false;
+        shortcodes.add(emoticon.shortcode);
+        return true;
+      });
+  }, [imagePacks]);
 
   const [result, search, resetSearch] = useAsyncSearch(
     searchList,
