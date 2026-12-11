@@ -1029,6 +1029,8 @@ function Messages() {
   const [urlPreview, setUrlPreview] = useSetting('urlPreview');
   const [encUrlPreview, setEncUrlPreview] = useSetting('encUrlPreview');
   const [showHiddenEvents, setShowHiddenEvents] = useSetting('showHiddenEvents');
+  const [notificationBodyPreview, setNotificationBodyPreview] =
+    useSetting('notificationBodyPreview');
   const [emoteAutocompleteSortByUsage, setEmoteAutocompleteSortByUsage] = useSetting(
     'emoteAutocompleteSortByUsage'
   );
@@ -1159,6 +1161,19 @@ function Messages() {
           title="Standalone Emote Size"
           description="Size for messages containing only emotes (for example 1em, 1.5em or 2em)."
           after={<EmoteSizeInput settingKey="standaloneEmoteSize" label="Standalone Emote Size" />}
+        />
+      </SequenceCard>
+      <SequenceCard className={SequenceCardStyle} variant="SurfaceVariant" direction="Column">
+        <SettingTile
+          title="Notification Message Preview"
+          description="Show actual message content in desktop notifications instead of generic text."
+          after={
+            <Switch
+              variant="Primary"
+              value={notificationBodyPreview}
+              onChange={setNotificationBodyPreview}
+            />
+          }
         />
       </SequenceCard>
     </Box>
