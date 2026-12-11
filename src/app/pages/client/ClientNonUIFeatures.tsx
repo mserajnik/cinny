@@ -177,6 +177,8 @@ function MessageNotifications() {
 
   useEffect(() => {
     const previousCount = prevNotificationCount.current;
+    prevNotificationCount.current = notifications.count;
+
     if (document.hasFocus()) return;
 
     if (notifications.count > previousCount) {
@@ -188,8 +190,6 @@ function MessageNotifications() {
         tryNotify(() => notify(notifications.count));
       }
     }
-
-    prevNotificationCount.current = notifications.count;
   }, [notifications, notificationSound, showNotifications, ct, notify, play]);
 
   return null;
