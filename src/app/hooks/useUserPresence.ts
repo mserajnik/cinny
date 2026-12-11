@@ -20,7 +20,7 @@ export type UserPresence = {
   lastActiveTs?: number;
 };
 
-const getUserPresence = (user: PresenceObject): UserPresence => ({
+export const getUserPresence = (user: PresenceObject): UserPresence => ({
   presence: user.presence ?? 'offline',
   status: user.content.status_msg ?? undefined,
   active: user.content.currently_active ?? false,
