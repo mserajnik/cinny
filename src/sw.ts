@@ -40,7 +40,7 @@ async function requestSession(clientId: string, origin: string): Promise<Session
     setTimeout(() => {
       resolve(undefined);
       pendingSessionRequests.delete(id);
-    }, 3000);
+    }, 30000);
   });
 
   return Promise.race([sessionPromise, timeout]);
