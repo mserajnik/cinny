@@ -114,7 +114,7 @@ export const makeSettingsAtom = (userId: string): SettingsAtom => {
       }
       // end of migration
 
-      return getLocalStorageItem<Settings>(key, migrateSettings);
+      return { ...defaultSettings, ...getLocalStorageItem<Settings>(key, migrateSettings) };
     },
     (key, settings) => {
       setLocalStorageItem(key, settings);
