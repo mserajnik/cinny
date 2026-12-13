@@ -438,10 +438,18 @@ export const useAutoMarkAsRead = (
   const autoMarkAsRead = useCallback(() => {
     if (!alive()) return;
     if (!atBottomObservable.read) return;
-    if (markerTsRef.current === lastDividerVisibleTs.current) {
+    // At the bottom of a focused window, the unread divider may be off screen above a backlog
+    // longer than one screen; mark as read anyway.
+    if (markerTsRef.current === lastDividerVisibleTs.current || document.hasFocus()) {
       markAsRead();
     }
   }, [atBottomObservable, markerTsRef, lastDividerVisibleTs, markAsRead, alive]);
+
+  // Returning to a window that shows the bottom of the timeline marks it as read too.
+  useEffect(() => {
+    window.addEventListener('focus', autoMarkAsRead);
+    return () => window.removeEventListener('focus', autoMarkAsRead);
+  }, [autoMarkAsRead]);
 
   return autoMarkAsRead;
 };
